@@ -1,7 +1,7 @@
 ---
 import type { AdventStage, Locale } from '@domain/types';
 import { ADVENT_STAGES } from '@data/adventWeeks';
-import { getAlternateLocale, getHomeUrl, getWeekUrl, pickText, t } from '@i18n/utils';
+import { getAlternateLocale, getHomeUrl, getWeekUrl, pickText, t, withBase } from '@i18n/utils';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Badge from '@components/ui/Badge.astro';
 
@@ -44,7 +44,7 @@ const pageDescription = pickText(stage.summary, locale);
 
       <figure class="week-detail__media">
         <img
-          src={stage.imagePath}
+          src={withBase(stage.imagePath)}
           alt={pickText(stage.imageAlt, locale)}
           width="1376"
           height="768"

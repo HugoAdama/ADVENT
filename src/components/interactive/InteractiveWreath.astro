@@ -1,7 +1,7 @@
 ---
 import type { Locale, WreathStageId } from '@domain/types';
 import { ADVENT_STAGES } from '@data/adventWeeks';
-import { getWeekUrl, pickText, t } from '@i18n/utils';
+import { getWeekUrl, pickText, t, withBase } from '@i18n/utils';
 import SectionHeader from '@components/ui/SectionHeader.astro';
 import Badge from '@components/ui/Badge.astro';
 
@@ -65,7 +65,7 @@ const litPlural = t(locale, 'wreath.candlesLit');
             {
               ADVENT_STAGES.map((stage, index) => (
                 <img
-                  src={stage.imagePath}
+                  src={withBase(stage.imagePath)}
                   alt={pickText(stage.imageAlt, locale)}
                   width="1376"
                   height="768"

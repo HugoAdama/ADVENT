@@ -10,12 +10,18 @@ export function pickText(text: LocalizedText, locale: Locale): string {
   return text[locale];
 }
 
+export function withBase(path: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${cleanPath}`;
+}
+
 export function getHomeUrl(locale: Locale): string {
-  return LOCALE_META[locale].homePath;
+  return withBase(LOCALE_META[locale].homePath);
 }
 
 export function getWeekUrl(stage: AdventStage, locale: Locale): string {
-  return `${LOCALE_META[locale].weekBasePath}/${stage.slug[locale]}/`;
+  return withBase(`${LOCALE_META[locale].weekBasePath}/${stage.slug[locale]}/`);
 }
 
 export function getAlternateLocale(locale: Locale): Locale {
