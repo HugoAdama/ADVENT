@@ -18,53 +18,146 @@ const items: AccordionItem[] = O_ANTIPHONS.map((antiphon) => ({
   content: pickText(antiphon.antiphonText, locale),
   meta: `${pickText(antiphon.meditation, locale)} (${pickText(antiphon.scriptureRef, locale)})`,
 }));
+
+// Reverse-order mapping of ERO CRAS (Dec 23 -> Dec 17)
+const ACROSTIC_TILES = [
+  { letter: 'E', targetId: 'antiphon-23', latin: 'Emmanuel' },
+  { letter: 'R', targetId: 'antiphon-22', latin: 'Rex Gentium' },
+  { letter: 'O', targetId: 'antiphon-21', latin: 'Oriens' },
+  { letter: '·', targetId: '', latin: '' },
+  { letter: 'C', targetId: 'antiphon-20', latin: 'Clavis David' },
+  { letter: 'R', targetId: 'antiphon-19', latin: 'Radix Jesse' },
+  { letter: 'A', targetId: 'antiphon-18', latin: 'Adonai' },
+  { letter: 'S', targetId: 'antiphon-17', latin: 'Sapientia' },
+];
 ---
 
-<section id="antifonas" class="section" aria-labelledby="antiphons-heading">
+<section id="antifonas" class="section" aria-labelledby="antiphons-heading" data-antiphons-root>
   <div class="container container--narrow">
-    <SectionHeader
-      eyebrow={t(locale, 'antiphons.eyebrow')}
-      title={t(locale, 'antiphons.title')}
-      lead={t(locale, 'antiphons.lead')}
-      headingId="antiphons-heading"
-    />
-
-    <div class="acrostic" aria-hidden="true">
-      {['E', 'R', 'O', '·', 'C', 'R', 'A', 'S'].map((letter) => (
-        <span class:list={['acrostic__letter', { 'acrostic__dot': letter === '·' }]}>{letter}</span>
-      ))}
+    <div data-reveal>
+      <SectionHeader
+        eyebrow={t(locale, 'antiphons.eyebrow')}
+        title={t(locale, 'antiphons.title')}
+        lead={t(locale, 'antiphons.lead')}
+        headingId="antiphons-heading"
+      />
     </div>
 
-    <Accordion items={items} openFirst />
+    <div class="acrostic-wrap" data-reveal style="--reveal-delay: 60ms;">
+      <div class="acrostic" role="group" aria-label="ERO CRAS">
+        {
+          ACROSTIC_TILES.map((tile) =>
+            tile.targetId ? (
+              <button
+                type="button"
+                class="acrostic__tile"
+                data-open-antiphon={tile.targetId}
+                title={`O ${tile.latin}`}
+                aria-label={`${tile.letter} — O ${tile.latin}`}
+              >
+                <span class="acrostic__letter">{tile.letter}</span>
+                <span class="acrostic__latin">{tile.latin.split(' ')[0]}</span>
+              </button>
+            ) : (
+              <span class="acrostic__dot" aria-hidden="true">·</span>
+            ),
+          )
+        }
+      </div>
+      <p class="acrostic__hint">{t(locale, 'antiphons.acrosticHint')}</p>
+    </div>
+
+    <div data-reveal style="--reveal-delay: 120ms;">
+      <Accordion items={items} openFirst />
+    </div>
   </div>
 </section>
 
 <style>
+  .acrostic-wrap {
+    display: grid;
+    gap: 0.65rem;
+    margin-bottom: var(--space-md);
+  }
+
   .acrostic {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem;
-    margin-bottom: var(--space-md);
+  }
+
+  .acrostic__tile {
+    display: grid;
+    place-items: center;
+    min-inline-size: 3.15rem;
+    padding: 0.45rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .acrostic__tile:hover,
+  .acrostic__tile.is-active {
+    background: var(--surface-gold-tint);
+    border-color: var(--accent-gold);
+    transform: translateY(-2px);
   }
 
   .acrostic__letter {
-    display: grid;
-    place-items: center;
-    inline-size: 2.2rem;
-    block-size: 2.2rem;
-    border-radius: var(--radius-sm);
-    background: var(--surface-accent-tint);
-    border: 1px solid var(--border-strong);
     font-family: var(--font-serif);
-    font-size: 1.2rem;
+    font-size: 1.35rem;
     font-weight: 700;
+    line-height: 1;
     color: var(--accent-gold);
   }
 
+  .acrostic__latin {
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+    margin-top: 0.15rem;
+  }
+
   .acrostic__dot {
-    background: transparent;
-    border-color: transparent;
-    inline-size: 1rem;
+    font-size: 1.4rem;
+    color: var(--accent-gold);
+    padding-inline: 0.2rem;
+  }
+
+  .acrostic__hint {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .acrostic__tile:hover,
+    .acrostic__tile.is-active {
+      transform: none;
+    }
   }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-antiphons-root]').forEach((root) => {
+    const tiles = root.querySelectorAll<HTMLButtonElement>('[data-open-antiphon]');
+    tiles.forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const targetId = tile.dataset.openAntiphon;
+        if (!targetId) return;
+        const details = root.querySelector<HTMLDetailsElement>(`details[data-accordion-id="${targetId}"]`);
+        if (!details) return;
+
+        details.open = true;
+        tiles.forEach((btn) => btn.classList.toggle('is-active', btn === tile));
+        details.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+  });
+</script>

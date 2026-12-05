@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Design Tokens — Liturgical Editorial System (Light Parchment & Dark Nocturnal)
+   Design Tokens — Liturgical Editorial System (Warm Parchment & Nocturnal Vigil)
    Uses CSS color-scheme + light-dark() synced to <meta name="color-scheme">.
    ========================================================================== */
 
@@ -15,69 +15,78 @@
   }
 
   /* Surfaces */
-  --surface-canvas: light-dark(#faf6ef, #100c18);
-  --surface-elevated: light-dark(#ffffff, #191326);
-  --surface-subtle: light-dark(#f2eadc, #211932);
-  --surface-glass: light-dark(rgba(250, 246, 239, 0.86), rgba(16, 12, 24, 0.84));
-  --surface-accent-tint: light-dark(rgba(91, 45, 134, 0.08), rgba(182, 134, 238, 0.12));
+  --surface-canvas: light-dark(#faf5ec, #0c0814);
+  --surface-elevated: light-dark(#fffdf9, #151022);
+  --surface-elevated-2: light-dark(#f6efe2, #1c152d);
+  --surface-subtle: light-dark(#f1e8d8, #1f1731);
+  --surface-glass: light-dark(rgba(250, 245, 236, 0.82), rgba(12, 8, 20, 0.8));
+  --surface-accent-tint: light-dark(rgba(91, 45, 134, 0.065), rgba(176, 128, 236, 0.095));
+  --surface-gold-tint: light-dark(rgba(166, 114, 24, 0.08), rgba(232, 187, 102, 0.1));
 
   /* Text */
-  --text-primary: light-dark(#1e152a, #f5efe6);
-  --text-secondary: light-dark(#4e435e, #c7bcd6);
-  --text-muted: light-dark(#6c5f7d, #988ab0);
+  --text-primary: light-dark(#1b1227, #f6f0e6);
+  --text-secondary: light-dark(#4c405c, #c8bdd7);
+  --text-muted: light-dark(#726485, #9486ad);
   --text-on-accent: #fffaf2;
 
   /* Liturgical Accent Palette */
-  --accent-purple: light-dark(#5b2d86, #b785f0);
-  --accent-purple-strong: light-dark(#431d67, #9b61df);
-  --accent-gold: light-dark(#9a6b16, #e5b762);
-  --accent-gold-soft: light-dark(#c7963b, #f3ce85);
-  --candle-purple: light-dark(#683199, #a46de0);
-  --candle-rose: light-dark(#b95479, #e484a5);
-  --candle-white: light-dark(#d9c7a3, #f8f1e4);
-  --evergreen: light-dark(#245940, #4ca87b);
+  --accent-purple: light-dark(#5c2c88, #be8ff5);
+  --accent-purple-strong: light-dark(#461e6b, #8b52cf);
+  --accent-gold: light-dark(#9a6812, #e8bc66);
+  --accent-gold-soft: light-dark(#c89535, #f5d38e);
+  --candle-purple: light-dark(#6a319c, #a972e4);
+  --candle-rose: light-dark(#bd4e76, #e886a9);
+  --candle-white: light-dark(#d9c59e, #faf2e3);
+  --evergreen: light-dark(#1f5c41, #4bb382);
 
   /* Borders & Dividers */
-  --border-subtle: light-dark(rgba(45, 29, 68, 0.12), rgba(245, 239, 230, 0.12));
-  --border-strong: light-dark(rgba(91, 45, 134, 0.28), rgba(229, 183, 98, 0.3));
+  --border-subtle: light-dark(rgba(45, 29, 68, 0.1), rgba(246, 240, 230, 0.1));
+  --border-strong: light-dark(rgba(154, 104, 18, 0.28), rgba(232, 188, 102, 0.28));
+  --border-glow: light-dark(rgba(92, 44, 136, 0.35), rgba(232, 188, 102, 0.45));
 
   /* Shadows */
   --shadow-sm: light-dark(
-    0 2px 10px rgba(30, 21, 42, 0.06),
-    0 2px 12px rgba(0, 0, 0, 0.35)
+    0 2px 12px rgba(27, 18, 39, 0.05),
+    0 4px 16px rgba(0, 0, 0, 0.38)
   );
   --shadow-md: light-dark(
-    0 12px 32px rgba(30, 21, 42, 0.1),
-    0 16px 40px rgba(0, 0, 0, 0.45)
+    0 14px 36px rgba(27, 18, 39, 0.09),
+    0 18px 44px rgba(0, 0, 0, 0.52)
   );
-  --shadow-glow-gold: 0 0 28px rgba(229, 183, 98, 0.25);
+  --shadow-lg: light-dark(
+    0 24px 60px rgba(27, 18, 39, 0.12),
+    0 28px 70px rgba(0, 0, 0, 0.65)
+  );
+  --shadow-glow-gold: 0 0 36px rgba(232, 188, 102, 0.22);
+  --shadow-glow-purple: 0 0 42px rgba(154, 97, 223, 0.24);
+  --shadow-glow-rose: 0 0 42px rgba(228, 132, 165, 0.26);
 
   /* Typography */
   --font-serif: 'Cormorant Garamond', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --text-xs: clamp(0.76rem, 0.72rem + 0.2vw, 0.84rem);
-  --text-sm: clamp(0.88rem, 0.84rem + 0.2vw, 0.96rem);
-  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
-  --text-lg: clamp(1.15rem, 1.06rem + 0.4vw, 1.32rem);
-  --text-xl: clamp(1.45rem, 1.25rem + 0.85vw, 1.9rem);
-  --text-2xl: clamp(1.95rem, 1.55rem + 1.6vw, 2.85rem);
-  --text-3xl: clamp(2.45rem, 1.85rem + 2.6vw, 4.1rem);
+  --text-xs: clamp(0.76rem, 0.72rem + 0.18vw, 0.84rem);
+  --text-sm: clamp(0.88rem, 0.84rem + 0.18vw, 0.96rem);
+  --text-base: clamp(1rem, 0.96rem + 0.18vw, 1.08rem);
+  --text-lg: clamp(1.14rem, 1.05rem + 0.38vw, 1.3rem);
+  --text-xl: clamp(1.42rem, 1.24rem + 0.78vw, 1.88rem);
+  --text-2xl: clamp(1.95rem, 1.55rem + 1.55vw, 2.85rem);
+  --text-3xl: clamp(2.55rem, 1.88rem + 2.8vw, 4.35rem);
 
   /* Spacing & Layout */
-  --container-max: 74rem;
-  --container-narrow: 52rem;
-  --section-gap: clamp(4rem, 7vw, 6.5rem);
+  --container-max: 76rem;
+  --container-narrow: 54rem;
+  --section-gap: clamp(4.25rem, 7.5vw, 6.75rem);
   --space-xs: 0.5rem;
-  --space-sm: 0.85rem;
-  --space-md: 1.4rem;
-  --space-lg: 2.2rem;
-  --space-xl: 3.4rem;
+  --space-sm: 0.9rem;
+  --space-md: 1.45rem;
+  --space-lg: 2.35rem;
+  --space-xl: 3.6rem;
 
   /* Radii */
-  --radius-sm: 0.5rem;
-  --radius-md: 1rem;
-  --radius-lg: 1.5rem;
+  --radius-sm: 0.6rem;
+  --radius-md: 1.1rem;
+  --radius-lg: 1.6rem;
   --radius-pill: 9999px;
 
   /* Motion */

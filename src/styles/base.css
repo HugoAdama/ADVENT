@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base Styles & Semantic Typography
+   Base Styles & Editorial Typography
    ========================================================================== */
 
 *,
@@ -26,11 +26,12 @@ html {
 body {
   margin: 0;
   min-height: 100svh;
-  line-height: 1.65;
+  line-height: 1.68;
   font-size: var(--text-base);
   background:
-    radial-gradient(circle at 12% 0%, var(--surface-accent-tint), transparent 46%),
-    radial-gradient(circle at 88% 14%, rgba(229, 183, 98, 0.08), transparent 38%),
+    radial-gradient(ellipse 68% 44% at 50% -4%, var(--surface-gold-tint), transparent 64%),
+    radial-gradient(circle at 8% 18%, var(--surface-accent-tint), transparent 42%),
+    radial-gradient(circle at 92% 42%, var(--surface-accent-tint), transparent 40%),
     var(--surface-canvas);
 }
 
@@ -40,8 +41,8 @@ h3,
 h4 {
   font-family: var(--font-serif);
   font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
   margin: 0;
 }
@@ -65,7 +66,7 @@ p {
 
 a {
   color: var(--accent-purple);
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
   transition: color var(--duration-fast) var(--ease-out);
 }
 
@@ -100,7 +101,7 @@ button {
   top: -100%;
   left: 1rem;
   z-index: 1000;
-  padding: 0.7rem 1.1rem;
+  padding: 0.7rem 1.15rem;
   border-radius: var(--radius-sm);
   background: var(--accent-purple-strong);
   color: var(--text-on-accent);

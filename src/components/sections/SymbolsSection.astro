@@ -9,28 +9,67 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const colors = LITURGICAL_SYMBOLS.filter((s) => s.category === 'color');
+const symbols = LITURGICAL_SYMBOLS.filter((s) => s.category === 'symbol');
 ---
 
 <section id="simbolos" class="section section--tinted" aria-labelledby="symbols-heading">
   <div class="container">
-    <SectionHeader
-      eyebrow={t(locale, 'symbols.eyebrow')}
-      title={t(locale, 'symbols.title')}
-      lead={t(locale, 'symbols.lead')}
-      headingId="symbols-heading"
-    />
+    <div data-reveal>
+      <SectionHeader
+        eyebrow={t(locale, 'symbols.eyebrow')}
+        title={t(locale, 'symbols.title')}
+        lead={t(locale, 'symbols.lead')}
+        headingId="symbols-heading"
+      />
+    </div>
 
-    <div class="grid-3">
+    <div class="grid-3 colors-band">
       {
-        LITURGICAL_SYMBOLS.map((symbol) => (
-          <article class="card symbol-card">
-            <div class="symbol-card__top">
-              <span class="symbol-card__swatch" style={`--swatch: ${symbol.accentToken};`} aria-hidden="true" />
-              <div>
-                <h3 class="symbol-card__title">{pickText(symbol.title, locale)}</h3>
-                <p class="symbol-card__subtitle">{pickText(symbol.subtitle, locale)}</p>
-              </div>
+        colors.map((item, index) => (
+          <article class="card color-card" data-reveal style={`--reveal-delay: ${index * 80}ms; --swatch: ${item.accentToken};`}>
+            <div class="color-card__swatch" aria-hidden="true"></div>
+            <div class="color-card__content">
+              <p class="color-card__subtitle">{pickText(item.subtitle, locale)}</p>
+              <h3 class="color-card__title">{pickText(item.title, locale)}</h3>
+              <p class="color-card__desc">{pickText(item.description, locale)}</p>
             </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="grid-3 symbols-band">
+      {
+        symbols.map((symbol, index) => (
+          <article class="card symbol-card" data-reveal style={`--reveal-delay: ${index * 90}ms;`}>
+            <div class="symbol-card__icon" aria-hidden="true">
+              {symbol.id === 'evergreen-circle' && (
+                <svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="18" cy="18" r="12" stroke-dasharray="3 2"></circle>
+                  <circle cx="18" cy="18" r="8.5"></circle>
+                  <path d="M18 4v4M18 28v4M4 18h4M28 18h4"></path>
+                </svg>
+              )}
+              {symbol.id === 'jesse-tree' && (
+                <svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M18 31V9"></path>
+                  <path d="M18 23c-4.5-1-7.5-3.5-8.5-7"></path>
+                  <path d="M18 19c4.5-1 7.5-3.5 8.5-7"></path>
+                  <path d="M18 13c-3-1-5-3-5.5-5.5"></path>
+                  <circle cx="18" cy="6.5" r="2"></circle>
+                </svg>
+              )}
+              {symbol.id === 'empty-manger' && (
+                <svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 5l1.6 3.8L23.5 10l-3.9 1.2L18 15l-1.6-3.8L12.5 10l3.9-1.2z"></path>
+                  <path d="M7 21h22l-3 7H10l-3-7z"></path>
+                  <path d="M12 28l-2 4M24 28l2 4"></path>
+                </svg>
+              )}
+            </div>
+            <p class="symbol-card__subtitle">{pickText(symbol.subtitle, locale)}</p>
+            <h3 class="symbol-card__title">{pickText(symbol.title, locale)}</h3>
             <p class="symbol-card__desc">{pickText(symbol.description, locale)}</p>
           </article>
         ))
@@ -40,38 +79,76 @@ const { locale } = Astro.props;
 </section>
 
 <style>
-  .symbol-card {
+  .colors-band {
+    margin-bottom: var(--space-md);
+  }
+
+  .color-card {
+    padding: 0;
+    overflow: hidden;
     display: grid;
     align-content: start;
-    gap: 0.85rem;
   }
 
-  .symbol-card__top {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
+  .color-card:hover,
+  .symbol-card:hover {
+    transform: translateY(-4px);
   }
 
-  .symbol-card__swatch {
-    inline-size: 2.35rem;
-    block-size: 2.35rem;
-    border-radius: var(--radius-pill);
-    background: var(--swatch);
-    flex-shrink: 0;
-    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.2), var(--shadow-sm);
+  .color-card__swatch {
+    height: 4.5rem;
+    background: linear-gradient(135deg, var(--swatch), color-mix(in srgb, var(--swatch) 58%, #120c18));
+    border-bottom: 1px solid var(--border-subtle);
   }
 
-  .symbol-card__title {
-    font-size: var(--text-lg);
+  .color-card__content {
+    padding: 1.35rem 1.5rem 1.6rem;
+    display: grid;
+    gap: 0.45rem;
   }
 
+  .color-card__subtitle,
   .symbol-card__subtitle {
     font-size: var(--text-xs);
     color: var(--accent-gold);
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
+  .color-card__title,
+  .symbol-card__title {
+    font-size: var(--text-xl);
+  }
+
+  .color-card__desc,
   .symbol-card__desc {
     font-size: var(--text-sm);
+    margin-top: 0.2rem;
+  }
+
+  .symbol-card {
+    display: grid;
+    align-content: start;
+    gap: 0.55rem;
+  }
+
+  .symbol-card__icon {
+    inline-size: 3.1rem;
+    block-size: 3.1rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-gold-tint);
+    border: 1px solid var(--border-strong);
+    color: var(--accent-gold);
+    display: grid;
+    place-items: center;
+    margin-bottom: 0.35rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .color-card:hover,
+    .symbol-card:hover {
+      transform: none;
+    }
   }
 </style>

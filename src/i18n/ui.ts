@@ -10,6 +10,9 @@ export const UI_TRANSLATIONS = {
     'a11y.languageSwitcher': 'Cambiar idioma',
     'a11y.switchToDark': 'Cambiar a modo oscuro',
     'a11y.switchToLight': 'Cambiar a modo claro',
+    'a11y.openMenu': 'Abrir menú de navegación',
+    'a11y.closeMenu': 'Cerrar menú de navegación',
+    'a11y.backToTop': 'Volver arriba',
 
     'nav.wreath': 'Corona',
     'nav.meaning': 'Significado',
@@ -51,6 +54,9 @@ export const UI_TRANSLATIONS = {
     'wreath.practiceHeading': 'Propósito de la semana',
     'wreath.readFullGuide': 'Abrir guía completa de esta etapa',
     'wreath.controlsLabel': 'Seleccionar semana de la Corona de Adviento',
+    'wreath.copyPrayer': 'Copiar oración',
+    'wreath.copiedPrayer': 'Oración copiada',
+    'wreath.hintClick': 'Haz clic directamente en una vela o elige una etapa',
 
     'meaning.eyebrow': 'Fundamento',
     'meaning.title': '¿Qué significa realmente el Adviento?',
@@ -78,11 +84,14 @@ export const UI_TRANSLATIONS = {
     'antiphons.title': 'Las siete Antífonas de la «O»',
     'antiphons.lead':
       'En los últimos siete días antes de la Navidad, la liturgia canta siete invocaciones milenarias a Cristo. Leídas en inverso por su inicial latina forman el acróstico ERO CRAS: «Mañana estaré contigo».',
+    'antiphons.acrosticHint': 'Haz clic en cada letra para abrir su antífona correspondiente (orden inverso del 23 al 17 de diciembre)',
 
     'guide.eyebrow': 'Espiritualidad Cotidiana',
     'guide.title': 'Cómo llevar el Adviento a tu vida diaria',
     'guide.lead':
       'Vivir el Adviento frente al ruido de diciembre requiere gestos sencillos, constantes y concretos en casa, en la oración y con los demás.',
+    'guide.checklistProgress': 'propósitos adoptados',
+    'guide.markDone': 'Adoptar este propósito',
 
     'faq.eyebrow': 'Claves Rápidas',
     'faq.title': 'Preguntas frecuentes sobre el Adviento',
@@ -118,6 +127,9 @@ export const UI_TRANSLATIONS = {
     'a11y.languageSwitcher': 'Switch language',
     'a11y.switchToDark': 'Switch to dark theme',
     'a11y.switchToLight': 'Switch to light theme',
+    'a11y.openMenu': 'Open navigation menu',
+    'a11y.closeMenu': 'Close navigation menu',
+    'a11y.backToTop': 'Back to top',
 
     'nav.wreath': 'Wreath',
     'nav.meaning': 'Meaning',
@@ -159,6 +171,9 @@ export const UI_TRANSLATIONS = {
     'wreath.practiceHeading': 'Weekly practice',
     'wreath.readFullGuide': 'Open full guide for this stage',
     'wreath.controlsLabel': 'Select a week on the Advent Wreath',
+    'wreath.copyPrayer': 'Copy prayer',
+    'wreath.copiedPrayer': 'Prayer copied',
+    'wreath.hintClick': 'Click any candle on the wreath or choose a stage below',
 
     'meaning.eyebrow': 'Foundation',
     'meaning.title': 'What does Advent truly mean?',
@@ -186,11 +201,14 @@ export const UI_TRANSLATIONS = {
     'antiphons.title': 'The Seven “O” Antiphons',
     'antiphons.lead':
       'During the final seven days before Christmas, the liturgy sings seven ancient invocations to Christ. Read backwards, their Latin initials spell ERO CRAS: “Tomorrow, I will be there.”',
+    'antiphons.acrosticHint': 'Click any letter to open its matching antiphon (reverse order from Dec 23 to Dec 17)',
 
     'guide.eyebrow': 'Everyday Spirituality',
     'guide.title': 'How to live Advent in daily life',
     'guide.lead':
       'Keeping Advent amidst the rush of December calls for simple, steady, and concrete habits at home, in prayer, and in service to others.',
+    'guide.checklistProgress': 'practices adopted',
+    'guide.markDone': 'Adopt this practice',
 
     'faq.eyebrow': 'Quick Answers',
     'faq.title': 'Frequently asked questions about Advent',

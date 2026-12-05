@@ -18,7 +18,7 @@ const { items, openFirst = false } = Astro.props;
 <div class="accordion">
   {
     items.map((item, index) => (
-      <details class="accordion__item" open={openFirst && index === 0}>
+      <details class="accordion__item" data-accordion-id={item.id} open={openFirst && index === 0}>
         <summary class="accordion__summary">
           <span class="accordion__label-group">
             <span class="accordion__title">{item.summary}</span>

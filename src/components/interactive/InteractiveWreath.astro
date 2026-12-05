@@ -3,7 +3,6 @@ import type { Locale, WreathStageId } from '@domain/types';
 import { ADVENT_STAGES } from '@data/adventWeeks';
 import { getWeekUrl, pickText, t, withBase } from '@i18n/utils';
 import SectionHeader from '@components/ui/SectionHeader.astro';
-import Badge from '@components/ui/Badge.astro';
 
 interface Props {
   locale: Locale;
@@ -44,20 +43,27 @@ const litPlural = t(locale, 'wreath.candlesLit');
 
 <section id="corona" class="section section--tinted" aria-labelledby="wreath-heading">
   <div class="container">
-    <SectionHeader
-      eyebrow={t(locale, 'wreath.eyebrow')}
-      title={t(locale, 'wreath.title')}
-      lead={t(locale, 'wreath.lead')}
-      align="center"
-      headingId="wreath-heading"
-    />
+    <div data-reveal>
+      <SectionHeader
+        eyebrow={t(locale, 'wreath.eyebrow')}
+        title={t(locale, 'wreath.title')}
+        lead={t(locale, 'wreath.lead')}
+        align="center"
+        headingId="wreath-heading"
+      />
+    </div>
 
     <div
       class="wreath-app"
       data-wreath-root
+      data-mood="purple"
       data-stages={JSON.stringify(clientStages)}
       data-lit-singular={litSingular}
       data-lit-plural={litPlural}
+      data-copy-label={t(locale, 'wreath.copyPrayer')}
+      data-copied-label={t(locale, 'wreath.copiedPrayer')}
+      data-reveal
+      style="--reveal-delay: 80ms;"
     >
       <div class="wreath-stage-col">
         <div class="wreath-frame">
@@ -69,7 +75,7 @@ const litPlural = t(locale, 'wreath.candlesLit');
                   alt={pickText(stage.imageAlt, locale)}
                   width="1376"
                   height="768"
-                  fetchpriority={index === 0 ? 'high' : 'low'}
+                  fetchpriority={index === 0 ? undefined : 'low'}
                   loading={index === 0 ? undefined : 'lazy'}
                   decoding="async"
                   class:list={['wreath-img', { 'is-active': index === 0 }]}
@@ -104,14 +110,33 @@ const litPlural = t(locale, 'wreath.candlesLit');
               }
             </div>
 
-            <div class="wreath-status-pill" aria-live="polite">
-              <span class="wreath-status-pill__flame" aria-hidden="true">🕯️</span>
-              <span data-wreath-lit-count>1 {litSingular}</span>
+            <div class="wreath-hud">
+              <div class="wreath-status-pill" aria-live="polite">
+                <span class="wreath-status-pill__flame" aria-hidden="true">✦</span>
+                <span data-wreath-lit-count>1 {litSingular}</span>
+              </div>
+
+              <div class="wreath-meter" aria-hidden="true">
+                {
+                  ADVENT_STAGES.map((stage, index) => (
+                    <span
+                      class:list={[
+                        'wreath-meter__dot',
+                        `wreath-meter__dot--${stage.candleColor}`,
+                        { 'is-lit': index === 0 },
+                      ]}
+                      data-meter-order={stage.order}
+                    />
+                  ))
+                }
+              </div>
             </div>
           </div>
 
+          <p class="wreath-hint">{t(locale, 'wreath.hintClick')}</p>
+
           <div class="wreath-controls">
-            <div class="wreath-tabs" role="tablist" aria-label={t(locale, 'wreath.controlsLabel')}>
+            <div class="wreath-tabs" role="tablist" aria-label={t(locale, 'wreath.controlsLabel')} data-wreath-tablist>
               {
                 ADVENT_STAGES.map((stage, index) => (
                   <button
@@ -146,9 +171,9 @@ const litPlural = t(locale, 'wreath.candlesLit');
 
       <article class="wreath-details card" aria-live="polite">
         <div class="wreath-details__top">
-          <Badge tone="purple" data-wreath-badge>
+          <span class="stage-pill stage-pill--purple" data-wreath-badge>
             <span data-wreath-label>{initialStage.label}</span>
-          </Badge>
+          </span>
           <span class="wreath-details__latin" data-wreath-latin>{initialStage.latinTitle}</span>
         </div>
 
@@ -163,7 +188,12 @@ const litPlural = t(locale, 'wreath.candlesLit');
         </div>
 
         <div class="wreath-block wreath-block--prayer">
-          <h4 class="wreath-block__title">{t(locale, 'wreath.prayerHeading')}</h4>
+          <div class="wreath-block__header">
+            <h4 class="wreath-block__title">{t(locale, 'wreath.prayerHeading')}</h4>
+            <button type="button" class="copy-prayer-btn" data-copy-prayer>
+              <span data-copy-prayer-text>{t(locale, 'wreath.copyPrayer')}</span>
+            </button>
+          </div>
           <p class="wreath-prayer" data-wreath-prayer>{initialStage.prayer}</p>
         </div>
 
@@ -184,13 +214,13 @@ const litPlural = t(locale, 'wreath.candlesLit');
   .wreath-app {
     display: grid;
     gap: var(--space-lg);
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.95fr);
     align-items: start;
   }
 
   .wreath-frame {
     display: grid;
-    gap: var(--space-md);
+    gap: 0.95rem;
   }
 
   .wreath-viewport {
@@ -200,7 +230,18 @@ const litPlural = t(locale, 'wreath.candlesLit');
     overflow: hidden;
     background: #120c18;
     border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-md), var(--shadow-glow-gold);
+    box-shadow: var(--shadow-lg), var(--shadow-glow-purple);
+    transition: box-shadow 520ms var(--ease-out), border-color 520ms var(--ease-out);
+  }
+
+  .wreath-app[data-mood='rose'] .wreath-viewport {
+    border-color: color-mix(in srgb, var(--candle-rose) 55%, transparent);
+    box-shadow: var(--shadow-lg), var(--shadow-glow-rose);
+  }
+
+  .wreath-app[data-mood='white'] .wreath-viewport {
+    border-color: color-mix(in srgb, var(--accent-gold) 65%, transparent);
+    box-shadow: var(--shadow-lg), var(--shadow-glow-gold);
   }
 
   .wreath-img {
@@ -219,7 +260,7 @@ const litPlural = t(locale, 'wreath.candlesLit');
 
   @media (prefers-reduced-motion: no-preference) {
     .wreath-img {
-      transition: opacity 420ms var(--ease-out);
+      transition: opacity 480ms var(--ease-out);
     }
   }
 
@@ -232,8 +273,8 @@ const litPlural = t(locale, 'wreath.candlesLit');
   .candle-hotspot {
     position: absolute;
     transform: translate(-50%, -50%);
-    inline-size: 2.35rem;
-    block-size: 2.35rem;
+    inline-size: 2.55rem;
+    block-size: 2.55rem;
     border: none;
     background: transparent;
     padding: 0;
@@ -246,22 +287,28 @@ const litPlural = t(locale, 'wreath.candlesLit');
     position: absolute;
     inset: 0;
     border-radius: var(--radius-pill);
-    background: rgba(243, 206, 133, 0.25);
-    border: 1.5px solid rgba(255, 240, 200, 0.65);
-    opacity: 0.55;
-    transform: scale(0.85);
+    background: rgba(243, 206, 133, 0.2);
+    border: 1.5px solid rgba(255, 240, 200, 0.55);
+    opacity: 0.45;
+    transform: scale(0.84);
     transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
   }
 
   .candle-hotspot.is-lit .candle-hotspot__pulse {
     background: rgba(243, 206, 133, 0.34);
     border-color: #ffe29f;
-    box-shadow: 0 0 18px rgba(245, 198, 97, 0.65);
+    box-shadow: 0 0 20px rgba(245, 198, 97, 0.7);
+    opacity: 0.85;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .candle-hotspot.is-selected .candle-hotspot__pulse {
+      animation: hotspotGlowRing 2.8s ease-in-out infinite;
+    }
   }
 
   .candle-hotspot.is-selected .candle-hotspot__pulse {
     opacity: 1;
-    transform: scale(1.12);
     border-width: 2px;
   }
 
@@ -270,10 +317,10 @@ const litPlural = t(locale, 'wreath.candlesLit');
     z-index: 1;
     display: grid;
     place-items: center;
-    inline-size: 1.55rem;
-    block-size: 1.55rem;
+    inline-size: 1.65rem;
+    block-size: 1.65rem;
     border-radius: var(--radius-pill);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: #fffaf2;
     background: rgba(20, 12, 32, 0.78);
@@ -283,38 +330,95 @@ const litPlural = t(locale, 'wreath.candlesLit');
   }
 
   .candle-hotspot--rose.is-lit .candle-hotspot__dot {
-    background: rgba(185, 84, 121, 0.9);
+    background: rgba(189, 78, 118, 0.92);
   }
 
   .candle-hotspot--purple.is-lit .candle-hotspot__dot {
-    background: rgba(91, 45, 134, 0.9);
+    background: rgba(92, 44, 136, 0.92);
   }
 
   .candle-hotspot--white.is-lit .candle-hotspot__dot {
-    background: rgba(199, 150, 59, 0.94);
+    background: rgba(200, 149, 53, 0.96);
   }
 
   .candle-hotspot:hover .candle-hotspot__dot {
-    transform: scale(1.14);
+    transform: scale(1.16);
+  }
+
+  .wreath-hud {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 4;
+    padding: 2rem 1.15rem 1rem;
+    background: linear-gradient(180deg, transparent, rgba(12, 8, 20, 0.82) 65%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    pointer-events: none;
   }
 
   .wreath-status-pill {
-    position: absolute;
-    left: 1rem;
-    bottom: 1rem;
-    z-index: 4;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.45rem 0.9rem;
+    padding: 0.42rem 0.9rem;
     border-radius: var(--radius-pill);
-    background: rgba(16, 11, 24, 0.8);
+    background: rgba(16, 11, 24, 0.75);
     color: #fdf6e8;
-    border: 1px solid rgba(243, 206, 133, 0.4);
+    border: 1px solid rgba(243, 206, 133, 0.42);
     backdrop-filter: blur(8px);
     font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: 0.03em;
+  }
+
+  .wreath-status-pill__flame {
+    color: #f5d38e;
+  }
+
+  .wreath-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: rgba(16, 11, 24, 0.65);
+    border: 1px solid rgba(246, 240, 230, 0.16);
+    backdrop-filter: blur(8px);
+  }
+
+  .wreath-meter__dot {
+    inline-size: 0.58rem;
+    block-size: 0.58rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.24);
+    transition: background-color 260ms var(--ease-out), box-shadow 260ms var(--ease-out), transform 260ms var(--ease-out);
+  }
+
+  .wreath-meter__dot.is-lit {
+    transform: scale(1.15);
+  }
+
+  .wreath-meter__dot--purple.is-lit {
+    background: #be8ff5;
+    box-shadow: 0 0 10px rgba(190, 143, 245, 0.85);
+  }
+
+  .wreath-meter__dot--rose.is-lit {
+    background: #f095b6;
+    box-shadow: 0 0 10px rgba(240, 149, 182, 0.9);
+  }
+
+  .wreath-meter__dot--white.is-lit {
+    background: #f8de9d;
+    box-shadow: 0 0 12px rgba(248, 222, 157, 0.95);
+  }
+
+  .wreath-hint {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-align: center;
   }
 
   .wreath-controls {
@@ -332,7 +436,7 @@ const litPlural = t(locale, 'wreath.candlesLit');
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.65rem 0.7rem;
+    padding: 0.68rem 0.72rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
     background: var(--surface-elevated);
@@ -341,17 +445,18 @@ const litPlural = t(locale, 'wreath.candlesLit');
     transition:
       border-color var(--duration-fast) var(--ease-out),
       background-color var(--duration-fast) var(--ease-out),
-      transform var(--duration-fast) var(--ease-out);
+      transform var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .wreath-tab:hover {
     border-color: var(--border-strong);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
   }
 
   .wreath-tab.is-active {
     border-color: var(--accent-gold);
-    background: var(--surface-accent-tint);
+    background: var(--surface-gold-tint);
     box-shadow: var(--shadow-sm);
   }
 
@@ -372,7 +477,7 @@ const litPlural = t(locale, 'wreath.candlesLit');
 
   .wreath-tab--white .wreath-tab__dot {
     background: var(--accent-gold-soft);
-    box-shadow: 0 0 8px rgba(229, 183, 98, 0.65);
+    box-shadow: 0 0 8px rgba(232, 188, 102, 0.7);
   }
 
   .wreath-tab__text {
@@ -381,7 +486,7 @@ const litPlural = t(locale, 'wreath.candlesLit');
   }
 
   .wreath-tab__label {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -417,6 +522,36 @@ const litPlural = t(locale, 'wreath.candlesLit');
     gap: 0.5rem;
   }
 
+  .stage-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.8rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+  }
+
+  .stage-pill--purple {
+    background: color-mix(in srgb, var(--candle-purple) 16%, transparent);
+    color: var(--accent-purple);
+    border-color: color-mix(in srgb, var(--candle-purple) 36%, transparent);
+  }
+
+  .stage-pill--rose {
+    background: color-mix(in srgb, var(--candle-rose) 18%, transparent);
+    color: var(--candle-rose);
+    border-color: color-mix(in srgb, var(--candle-rose) 40%, transparent);
+  }
+
+  .stage-pill--white {
+    background: color-mix(in srgb, var(--accent-gold) 18%, transparent);
+    color: var(--accent-gold);
+    border-color: color-mix(in srgb, var(--accent-gold) 42%, transparent);
+  }
+
   .wreath-details__latin {
     font-family: var(--font-serif);
     font-style: italic;
@@ -426,7 +561,7 @@ const litPlural = t(locale, 'wreath.candlesLit');
 
   .wreath-details__virtue {
     font-size: var(--text-2xl);
-    line-height: 1.08;
+    line-height: 1.06;
   }
 
   .wreath-details__subtitle {
@@ -442,14 +577,21 @@ const litPlural = t(locale, 'wreath.candlesLit');
     padding-top: 0.85rem;
     border-top: 1px solid var(--border-subtle);
     display: grid;
-    gap: 0.4rem;
+    gap: 0.45rem;
   }
 
   .wreath-block--prayer {
     background: var(--surface-subtle);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
-    padding: 0.95rem 1.1rem;
+    padding: 1rem 1.1rem;
+  }
+
+  .wreath-block__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
   }
 
   .wreath-block__title {
@@ -459,6 +601,28 @@ const litPlural = t(locale, 'wreath.candlesLit');
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--accent-gold);
+  }
+
+  .copy-prayer-btn {
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .copy-prayer-btn:hover,
+  .copy-prayer-btn.is-copied {
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+    background: var(--surface-gold-tint);
   }
 
   .wreath-quote {
@@ -488,7 +652,7 @@ const litPlural = t(locale, 'wreath.candlesLit');
     font-weight: 700;
     font-size: var(--text-sm);
     text-decoration: none;
-    padding-top: 0.35rem;
+    padding-top: 0.25rem;
   }
 
   @media (max-width: 1040px) {
@@ -535,13 +699,20 @@ const litPlural = t(locale, 'wreath.candlesLit');
     const stages: ClientStage[] = JSON.parse(raw);
     const litSingular = root.dataset.litSingular ?? 'candle lit';
     const litPlural = root.dataset.litPlural ?? 'candles lit';
+    const copyLabel = root.dataset.copyLabel ?? 'Copy prayer';
+    const copiedLabel = root.dataset.copiedLabel ?? 'Copied';
 
     const images = root.querySelectorAll<HTMLImageElement>('[data-wreath-image]');
     const hotspots = root.querySelectorAll<HTMLButtonElement>('[data-hotspot-order]');
-    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-tab-stage]');
+    const meterDots = root.querySelectorAll<HTMLElement>('[data-meter-order]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab-stage]'));
+    const tablist = root.querySelector<HTMLElement>('[data-wreath-tablist]');
     const prevBtn = root.querySelector<HTMLButtonElement>('[data-wreath-prev]');
     const nextBtn = root.querySelector<HTMLButtonElement>('[data-wreath-next]');
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy-prayer]');
+    const copyBtnText = root.querySelector<HTMLElement>('[data-copy-prayer-text]');
 
+    const badgeEl = root.querySelector<HTMLElement>('[data-wreath-badge]');
     const litCountEl = root.querySelector('[data-wreath-lit-count]');
     const labelEl = root.querySelector('[data-wreath-label]');
     const latinEl = root.querySelector('[data-wreath-latin]');
@@ -555,14 +726,16 @@ const litPlural = t(locale, 'wreath.candlesLit');
     const linkEl = root.querySelector<HTMLAnchorElement>('[data-wreath-link]');
 
     let currentIndex = 0;
+    let copyTimer: number | undefined;
 
     function renderStage(index: number) {
       currentIndex = (index + stages.length) % stages.length;
       const stage = stages[currentIndex];
 
+      root.dataset.mood = stage.candleColor;
+
       images.forEach((img) => {
-        const active = img.dataset.wreathImage === stage.id;
-        img.classList.toggle('is-active', active);
+        img.classList.toggle('is-active', img.dataset.wreathImage === stage.id);
       });
 
       hotspots.forEach((spot) => {
@@ -574,12 +747,20 @@ const litPlural = t(locale, 'wreath.candlesLit');
         spot.setAttribute('aria-pressed', String(isSelected));
       });
 
+      meterDots.forEach((dot) => {
+        const order = Number(dot.dataset.meterOrder ?? 0);
+        dot.classList.toggle('is-lit', order <= stage.order);
+      });
+
       tabs.forEach((tab) => {
         const active = tab.dataset.tabStage === stage.id;
         tab.classList.toggle('is-active', active);
         tab.setAttribute('aria-selected', String(active));
       });
 
+      if (badgeEl) {
+        badgeEl.className = `stage-pill stage-pill--${stage.candleColor}`;
+      }
       if (litCountEl) {
         litCountEl.textContent = `${stage.litCount} ${stage.litCount === 1 ? litSingular : litPlural}`;
       }
@@ -593,6 +774,11 @@ const litPlural = t(locale, 'wreath.candlesLit');
       if (prayerEl) prayerEl.textContent = stage.prayer;
       if (practiceEl) practiceEl.textContent = stage.practice;
       if (linkEl) linkEl.href = stage.weekUrl;
+
+      if (copyBtn && copyBtnText) {
+        copyBtn.classList.remove('is-copied');
+        copyBtnText.textContent = copyLabel;
+      }
     }
 
     root.querySelectorAll<HTMLButtonElement>('[data-select-stage]').forEach((btn) => {
@@ -603,8 +789,37 @@ const litPlural = t(locale, 'wreath.candlesLit');
       });
     });
 
+    tablist?.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        renderStage(currentIndex + 1);
+        tabs[currentIndex]?.focus();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        renderStage(currentIndex - 1);
+        tabs[currentIndex]?.focus();
+      }
+    });
+
     prevBtn?.addEventListener('click', () => renderStage(currentIndex - 1));
     nextBtn?.addEventListener('click', () => renderStage(currentIndex + 1));
+
+    copyBtn?.addEventListener('click', async () => {
+      const stage = stages[currentIndex];
+      const text = `${stage.label} (${stage.virtue})\n${stage.prayer}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (copyBtnText) copyBtnText.textContent = `✓ ${copiedLabel}`;
+        copyBtn.classList.add('is-copied');
+        window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          copyBtn.classList.remove('is-copied');
+          if (copyBtnText) copyBtnText.textContent = copyLabel;
+        }, 2200);
+      } catch {
+        // Clipboard unavailable in restricted context
+      }
+    });
 
     // Align initial lit candles to the visitor's real-time liturgical date
     const status = getAdventSeasonStatus(new Date());

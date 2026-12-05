@@ -1,7 +1,7 @@
 ---
 import type { Locale } from '@domain/types';
 import { WHY_ADVENT_ITEMS } from '@data/sectionsContent';
-import { pickText, t } from '@i18n/utils';
+import { pickText, t, withBase } from '@i18n/utils';
 import SectionHeader from '@components/ui/SectionHeader.astro';
 import Badge from '@components/ui/Badge.astro';
 
@@ -10,22 +10,43 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const rosePhoto = withBase('/images/editorial/gaudete-rose-macro.jpg');
+const roseAlt =
+  locale === 'es'
+    ? 'Detalle luminoso de la vela rosa de Gaudete encendida junto a las ramas verdes de la corona.'
+    : 'Luminous close-up of the lit rose Gaudete candle nestled in evergreen pine boughs.';
 ---
 
 <section id="por-que" class="section section--tinted" aria-labelledby="why-heading">
-  <div class="container">
-    <SectionHeader
-      eyebrow={t(locale, 'why.eyebrow')}
-      title={t(locale, 'why.title')}
-      lead={t(locale, 'why.lead')}
-      headingId="why-heading"
-    />
+  <div class="container why-split">
+    <div class="why-split__sticky" data-reveal>
+      <SectionHeader
+        eyebrow={t(locale, 'why.eyebrow')}
+        title={t(locale, 'why.title')}
+        lead={t(locale, 'why.lead')}
+        headingId="why-heading"
+      />
 
-    <div class="grid-3">
+      <figure class="why-photo">
+        <img src={rosePhoto} alt={roseAlt} width="960" height="810" loading="lazy" decoding="async" />
+        <figcaption>
+          {
+            locale === 'es'
+              ? 'Una pedagogía de siglos: aprender a esperar para celebrar con hondura.'
+              : 'A centuries-old pedagogy: learning to wait so we may rejoice deeply.'
+          }
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="why-stack">
       {
-        WHY_ADVENT_ITEMS.map((item) => (
-          <article class="card why-card">
-            <Badge tone="gold">{pickText(item.badge, locale)}</Badge>
+        WHY_ADVENT_ITEMS.map((item, index) => (
+          <article class="card why-card" data-reveal style={`--reveal-delay: ${index * 100}ms;`}>
+            <div class="why-card__top">
+              <Badge tone="gold">{pickText(item.badge, locale)}</Badge>
+              <span class="why-card__index" aria-hidden="true">0{index + 1}</span>
+            </div>
             <h3 class="why-card__title">{pickText(item.title, locale)}</h3>
             <p class="why-card__body">{pickText(item.body, locale)}</p>
           </article>
@@ -36,10 +57,72 @@ const { locale } = Astro.props;
 </section>
 
 <style>
+  .why-split {
+    display: grid;
+    gap: var(--space-xl);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: start;
+  }
+
+  .why-split__sticky {
+    position: sticky;
+    top: 6rem;
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .why-photo {
+    margin: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    box-shadow: var(--shadow-md);
+  }
+
+  .why-photo img {
+    width: 100%;
+    aspect-ratio: 960 / 680;
+    object-fit: cover;
+  }
+
+  .why-photo figcaption {
+    padding: 0.85rem 1.15rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-base);
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .why-stack {
+    display: grid;
+    gap: var(--space-md);
+  }
+
   .why-card {
     display: grid;
     align-content: start;
     gap: 0.85rem;
+  }
+
+  .why-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .why-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .why-card__index {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+    opacity: 0.65;
   }
 
   .why-card__title {
@@ -48,6 +131,22 @@ const { locale } = Astro.props;
 
   .why-card__body {
     font-size: var(--text-sm);
-    line-height: 1.7;
+    line-height: 1.72;
+  }
+
+  @media (max-width: 920px) {
+    .why-split {
+      grid-template-columns: 1fr;
+    }
+
+    .why-split__sticky {
+      position: static;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .why-card:hover {
+      transform: none;
+    }
   }
 </style>
