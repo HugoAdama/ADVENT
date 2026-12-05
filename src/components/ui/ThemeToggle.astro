@@ -1,0 +1,135 @@
+---
+import type { Locale } from '@domain/types';
+import { t } from '@i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle>
+  <span class="theme-toggle__option theme-toggle__to-dark">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+    </svg>
+    <span class="sr-only">{t(locale, 'a11y.switchToDark')}</span>
+  </span>
+  <span class="theme-toggle__option theme-toggle__to-light">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+    </svg>
+    <span class="sr-only">{t(locale, 'a11y.switchToLight')}</span>
+  </span>
+</button>
+
+<style is:global>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent-gold);
+    background: var(--surface-subtle);
+  }
+
+  .theme-toggle__option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Default (light): show "switch to dark" icon, hide "switch to light" */
+  .theme-toggle__to-light {
+    display: none;
+  }
+
+  /* System dark without explicit light override -> show "switch to light" */
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-toggle__to-dark {
+      display: none;
+    }
+    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-toggle__to-light {
+      display: inline-flex;
+    }
+  }
+
+  /* Explicit dark override -> show "switch to light" */
+  :root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle__to-dark {
+    display: none;
+  }
+  :root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle__to-light {
+    display: inline-flex;
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = 'color-scheme';
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+
+  function getSystemScheme(): 'dark' | 'light' {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function getStoredScheme(): 'dark' | 'light' | null {
+    try {
+      const value = localStorage.getItem(STORAGE_KEY);
+      return value === 'dark' || value === 'light' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function applyScheme(scheme: 'dark' | 'light' | null) {
+    if (meta) {
+      meta.content = scheme ?? 'light dark';
+    }
+  }
+
+  function toggleScheme() {
+    const system = getSystemScheme();
+    const currentRendered = getStoredScheme() ?? system;
+    const target: 'dark' | 'light' = currentRendered === 'dark' ? 'light' : 'dark';
+
+    if (target === system) {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Storage unavailable; apply in-memory override only.
+      }
+      applyScheme(null);
+    } else {
+      try {
+        localStorage.setItem(STORAGE_KEY, target);
+      } catch {
+        // Storage unavailable; apply in-memory override only.
+      }
+      applyScheme(target);
+    }
+  }
+
+  document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+    button.addEventListener('click', toggleScheme);
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY) {
+      const next = event.newValue === 'dark' || event.newValue === 'light' ? event.newValue : null;
+      applyScheme(next);
+    }
+  });
+</script>

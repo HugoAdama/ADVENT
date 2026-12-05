@@ -1,0 +1,53 @@
+---
+import type { Locale } from '@domain/types';
+import { WHY_ADVENT_ITEMS } from '@data/sectionsContent';
+import { pickText, t } from '@i18n/utils';
+import SectionHeader from '@components/ui/SectionHeader.astro';
+import Badge from '@components/ui/Badge.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section id="por-que" class="section section--tinted" aria-labelledby="why-heading">
+  <div class="container">
+    <SectionHeader
+      eyebrow={t(locale, 'why.eyebrow')}
+      title={t(locale, 'why.title')}
+      lead={t(locale, 'why.lead')}
+      headingId="why-heading"
+    />
+
+    <div class="grid-3">
+      {
+        WHY_ADVENT_ITEMS.map((item) => (
+          <article class="card why-card">
+            <Badge tone="gold">{pickText(item.badge, locale)}</Badge>
+            <h3 class="why-card__title">{pickText(item.title, locale)}</h3>
+            <p class="why-card__body">{pickText(item.body, locale)}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .why-card {
+    display: grid;
+    align-content: start;
+    gap: 0.85rem;
+  }
+
+  .why-card__title {
+    font-size: var(--text-xl);
+  }
+
+  .why-card__body {
+    font-size: var(--text-sm);
+    line-height: 1.7;
+  }
+</style>

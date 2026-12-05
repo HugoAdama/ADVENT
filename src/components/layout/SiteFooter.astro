@@ -1,0 +1,123 @@
+---
+import type { Locale } from '@domain/types';
+import { ADVENT_STAGES } from '@data/adventWeeks';
+import { getHomeUrl, getWeekUrl, pickText, t } from '@i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const homeUrl = getHomeUrl(locale);
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <a href={homeUrl} class="site-footer__logo">✦ {t(locale, 'site.brand')}</a>
+      <p class="site-footer__tagline">{t(locale, 'footer.tagline')}</p>
+    </div>
+
+    <div>
+      <h3 class="site-footer__heading">{t(locale, 'footer.sectionsTitle')}</h3>
+      <ul class="site-footer__list">
+        <li><a href={`${homeUrl}#corona`}>{t(locale, 'nav.wreath')}</a></li>
+        <li><a href={`${homeUrl}#significado`}>{t(locale, 'nav.meaning')}</a></li>
+        <li><a href={`${homeUrl}#por-que`}>{t(locale, 'nav.why')}</a></li>
+        <li><a href={`${homeUrl}#proceso`}>{t(locale, 'nav.process')}</a></li>
+        <li><a href={`${homeUrl}#simbolos`}>{t(locale, 'nav.symbols')}</a></li>
+        <li><a href={`${homeUrl}#antifonas`}>{t(locale, 'nav.antiphons')}</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="site-footer__heading">{t(locale, 'footer.weeksTitle')}</h3>
+      <ul class="site-footer__list">
+        {
+          ADVENT_STAGES.map((stage) => (
+            <li>
+              <a href={getWeekUrl(stage, locale)}>
+                {pickText(stage.label, locale)} — {pickText(stage.virtue, locale)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="container site-footer__bottom">
+    <p>{t(locale, 'footer.note')}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    padding-block: var(--space-xl) var(--space-lg);
+    margin-top: var(--space-lg);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    gap: var(--space-lg);
+    grid-template-columns: 1.4fr 1fr 1.1fr;
+  }
+
+  .site-footer__logo {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .site-footer__tagline {
+    margin-top: 0.75rem;
+    max-width: 28rem;
+    font-size: var(--text-sm);
+  }
+
+  .site-footer__heading {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+    margin-bottom: 0.85rem;
+  }
+
+  .site-footer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .site-footer__list a {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .site-footer__list a:hover {
+    color: var(--accent-gold);
+  }
+
+  .site-footer__bottom {
+    margin-top: var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--border-subtle);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 780px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

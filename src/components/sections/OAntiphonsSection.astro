@@ -1,0 +1,70 @@
+---
+import type { Locale } from '@domain/types';
+import { O_ANTIPHONS } from '@data/antiphons';
+import { pickText, t } from '@i18n/utils';
+import SectionHeader from '@components/ui/SectionHeader.astro';
+import Accordion, { type AccordionItem } from '@components/ui/Accordion.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const items: AccordionItem[] = O_ANTIPHONS.map((antiphon) => ({
+  id: `antiphon-${antiphon.day}`,
+  summary: `${antiphon.latinTitle} — ${pickText(antiphon.title, locale)}`,
+  subtitle: pickText(antiphon.dateLabel, locale),
+  content: pickText(antiphon.antiphonText, locale),
+  meta: `${pickText(antiphon.meditation, locale)} (${pickText(antiphon.scriptureRef, locale)})`,
+}));
+---
+
+<section id="antifonas" class="section" aria-labelledby="antiphons-heading">
+  <div class="container container--narrow">
+    <SectionHeader
+      eyebrow={t(locale, 'antiphons.eyebrow')}
+      title={t(locale, 'antiphons.title')}
+      lead={t(locale, 'antiphons.lead')}
+      headingId="antiphons-heading"
+    />
+
+    <div class="acrostic" aria-hidden="true">
+      {['E', 'R', 'O', '·', 'C', 'R', 'A', 'S'].map((letter) => (
+        <span class:list={['acrostic__letter', { 'acrostic__dot': letter === '·' }]}>{letter}</span>
+      ))}
+    </div>
+
+    <Accordion items={items} openFirst />
+  </div>
+</section>
+
+<style>
+  .acrostic {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .acrostic__letter {
+    display: grid;
+    place-items: center;
+    inline-size: 2.2rem;
+    block-size: 2.2rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-accent-tint);
+    border: 1px solid var(--border-strong);
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+  }
+
+  .acrostic__dot {
+    background: transparent;
+    border-color: transparent;
+    inline-size: 1rem;
+  }
+</style>

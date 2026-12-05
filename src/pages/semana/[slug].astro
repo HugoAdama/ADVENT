@@ -1,0 +1,16 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { ADVENT_STAGES } from '@data/adventWeeks';
+import WeekDetailView from '../../views/WeekDetailView.astro';
+
+export const getStaticPaths = (() => {
+  return ADVENT_STAGES.map((stage) => ({
+    params: { slug: stage.slug.es },
+    props: { stage },
+  }));
+}) satisfies GetStaticPaths;
+
+const { stage } = Astro.props;
+---
+
+<WeekDetailView locale="es" stage={stage} />

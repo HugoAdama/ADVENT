@@ -1,0 +1,148 @@
+---
+import type { Locale } from '@domain/types';
+import { getHomeUrl, t } from '@i18n/utils';
+import ThemeToggle from '@components/ui/ThemeToggle.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Props {
+  locale: Locale;
+  alternateUrl: string;
+}
+
+const { locale, alternateUrl } = Astro.props;
+const homeUrl = getHomeUrl(locale);
+
+const navLinks = [
+  { href: `${homeUrl}#corona`, label: t(locale, 'nav.wreath') },
+  { href: `${homeUrl}#significado`, label: t(locale, 'nav.meaning') },
+  { href: `${homeUrl}#por-que`, label: t(locale, 'nav.why') },
+  { href: `${homeUrl}#proceso`, label: t(locale, 'nav.process') },
+  { href: `${homeUrl}#simbolos`, label: t(locale, 'nav.symbols') },
+  { href: `${homeUrl}#antifonas`, label: t(locale, 'nav.antiphons') },
+  { href: `${homeUrl}#faq`, label: t(locale, 'nav.faq') },
+];
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href={homeUrl} class="brand">
+      <span class="brand__mark" aria-hidden="true">✦</span>
+      <span class="brand__text">
+        <span class="brand__name">{t(locale, 'site.brand')}</span>
+        <span class="brand__subtitle">{t(locale, 'site.brandSubtitle')}</span>
+      </span>
+    </a>
+
+    <nav class="primary-nav" aria-label={t(locale, 'a11y.primaryNav')}>
+      {navLinks.map((link) => <a class="primary-nav__link" href={link.href}>{link.label}</a>)}
+    </nav>
+
+    <div class="site-header__actions">
+      <LanguageSwitcher locale={locale} alternateUrl={alternateUrl} />
+      <ThemeToggle locale={locale} />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--surface-glass);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 4.4rem;
+    padding-block: 0.55rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    display: grid;
+    place-items: center;
+    inline-size: 2.15rem;
+    block-size: 2.15rem;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, var(--accent-purple-strong), var(--accent-gold));
+    color: var(--text-on-accent);
+    font-size: 1rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand__text {
+    display: grid;
+    line-height: 1.1;
+  }
+
+  .brand__name {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .brand__subtitle {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .primary-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .primary-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .primary-nav__link {
+    padding: 0.45rem 0.75rem;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .primary-nav__link:hover {
+    color: var(--text-primary);
+    background: var(--surface-accent-tint);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 960px) {
+    .primary-nav {
+      display: none;
+    }
+  }
+</style>

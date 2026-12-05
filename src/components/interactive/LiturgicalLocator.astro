@@ -1,0 +1,210 @@
+---
+import type { Locale } from '@domain/types';
+import { formatLiturgicalDate, getAdventScheduleForYear, getAdventSeasonStatus } from '@domain/liturgicalCalendar';
+import { t } from '@i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const now = new Date();
+const status = getAdventSeasonStatus(now);
+const displayYear = status.state === 'before-advent' ? status.year : status.schedule.year;
+const schedule = getAdventScheduleForYear(displayYear);
+
+const formattedSundays = schedule.sundays.map((sunday, idx) => ({
+  week: idx + 1,
+  dateText: formatLiturgicalDate(sunday, locale),
+  isCurrent: status.state === 'in-advent' && status.currentWeek === idx + 1,
+}));
+
+const labels = {
+  inAdventTitle: t(locale, 'locator.inAdventTitle'),
+  beforeAdventTitle: t(locale, 'locator.beforeAdventTitle'),
+  christmasTitle: t(locale, 'locator.christmasTitle'),
+  weekLabel: t(locale, 'locator.weekLabel'),
+  daysToChristmas: t(locale, 'locator.daysToChristmas'),
+  daysToAdvent: t(locale, 'locator.daysToAdvent'),
+  christmasMessage: t(locale, 'locator.christmasMessage'),
+};
+---
+
+<aside
+  class="locator card"
+  aria-label={t(locale, 'locator.eyebrow')}
+  data-locator-root
+  data-locale={locale}
+  data-labels={JSON.stringify(labels)}
+>
+  <div class="locator__main">
+    <p class="locator__eyebrow">{t(locale, 'locator.eyebrow')} · <span data-locator-year>{displayYear}</span></p>
+    <h2 class="locator__title" data-locator-title>
+      {
+        status.state === 'in-advent'
+          ? `${labels.inAdventTitle} — ${labels.weekLabel} ${status.currentWeek}`
+          : status.state === 'christmas'
+            ? labels.christmasTitle
+            : labels.beforeAdventTitle
+      }
+    </h2>
+    <p class="locator__subtitle" data-locator-subtitle>
+      {
+        status.state === 'in-advent'
+          ? `${status.daysUntilChristmas} ${labels.daysToChristmas}`
+          : status.state === 'christmas'
+            ? labels.christmasMessage
+            : `${status.daysUntilAdvent} ${labels.daysToAdvent}`
+      }
+    </p>
+  </div>
+
+  <div class="locator__sundays">
+    <p class="locator__sundays-label">{t(locale, 'locator.sundaysHeading')} {displayYear}</p>
+    <ol class="locator__list" data-locator-list>
+      {
+        formattedSundays.map((item) => (
+          <li class:list={['locator__item', { 'is-current': item.isCurrent }]}>
+            <span class="locator__week">
+              {labels.weekLabel} {item.week}
+            </span>
+            <span class="locator__date">{item.dateText}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</aside>
+
+<style>
+  .locator {
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+    background: linear-gradient(135deg, var(--surface-elevated), var(--surface-subtle));
+    border-color: var(--border-strong);
+  }
+
+  .locator__eyebrow {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+  }
+
+  .locator__title {
+    margin-top: 0.35rem;
+    font-size: var(--text-xl);
+  }
+
+  .locator__subtitle {
+    margin-top: 0.4rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent-purple);
+  }
+
+  .locator__sundays-label {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+  }
+
+  .locator__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .locator__item {
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .locator__item.is-current {
+    border-color: var(--accent-gold);
+    background: var(--surface-accent-tint);
+  }
+
+  .locator__week {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-gold);
+  }
+
+  .locator__date {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 900px) {
+    .locator {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .locator__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script>
+  import { formatLiturgicalDate, getAdventScheduleForYear, getAdventSeasonStatus } from '@domain/liturgicalCalendar';
+
+  document.querySelectorAll<HTMLElement>('[data-locator-root]').forEach((root) => {
+    const locale = root.dataset.locale === 'en' ? 'en' : 'es';
+    const labels = JSON.parse(root.dataset.labels ?? '{}');
+    const status = getAdventSeasonStatus(new Date());
+    const year = status.state === 'before-advent' ? status.year : status.schedule.year;
+    const schedule = getAdventScheduleForYear(year);
+
+    const yearEl = root.querySelector('[data-locator-year]');
+    const titleEl = root.querySelector('[data-locator-title]');
+    const subtitleEl = root.querySelector('[data-locator-subtitle]');
+    const listEl = root.querySelector('[data-locator-list]');
+
+    if (yearEl) yearEl.textContent = String(year);
+
+    if (titleEl && subtitleEl) {
+      if (status.state === 'in-advent') {
+        titleEl.textContent = `${labels.inAdventTitle} — ${labels.weekLabel} ${status.currentWeek}`;
+        subtitleEl.textContent = `${status.daysUntilChristmas} ${labels.daysToChristmas}`;
+      } else if (status.state === 'christmas') {
+        titleEl.textContent = labels.christmasTitle;
+        subtitleEl.textContent = labels.christmasMessage;
+      } else {
+        titleEl.textContent = labels.beforeAdventTitle;
+        subtitleEl.textContent = `${status.daysUntilAdvent} ${labels.daysToAdvent}`;
+      }
+    }
+
+    if (listEl) {
+      const items = listEl.querySelectorAll('li');
+      schedule.sundays.forEach((sunday, idx) => {
+        const li = items[idx];
+        if (!li) return;
+        const isCurrent = status.state === 'in-advent' && status.currentWeek === idx + 1;
+        li.classList.toggle('is-current', isCurrent);
+        const dateEl = li.querySelector('.locator__date');
+        if (dateEl) dateEl.textContent = formatLiturgicalDate(sunday, locale);
+      });
+    }
+  });
+</script>

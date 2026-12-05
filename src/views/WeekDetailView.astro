@@ -1,0 +1,242 @@
+---
+import type { AdventStage, Locale } from '@domain/types';
+import { ADVENT_STAGES } from '@data/adventWeeks';
+import { getAlternateLocale, getHomeUrl, getWeekUrl, pickText, t } from '@i18n/utils';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Badge from '@components/ui/Badge.astro';
+
+interface Props {
+  locale: Locale;
+  stage: AdventStage;
+}
+
+const { locale, stage } = Astro.props;
+const altLocale = getAlternateLocale(locale);
+const alternateUrl = getWeekUrl(stage, altLocale);
+const homeUrl = getHomeUrl(locale);
+
+const colorLabel =
+  stage.candleColor === 'rose'
+    ? t(locale, 'weekPage.colorRose')
+    : stage.candleColor === 'white'
+      ? t(locale, 'weekPage.colorWhite')
+      : t(locale, 'weekPage.colorPurple');
+
+const pageTitle = `${pickText(stage.label, locale)}: ${pickText(stage.virtue, locale)} — ${t(locale, 'site.brand')}`;
+const pageDescription = pickText(stage.summary, locale);
+---
+
+<BaseLayout locale={locale} title={pageTitle} description={pageDescription} alternateUrl={alternateUrl}>
+  <article class="week-detail section">
+    <div class="container container--narrow week-detail__stack">
+      <a class="week-detail__back" href={`${homeUrl}#corona`}>← {t(locale, 'weekPage.backHome')}</a>
+
+      <header class="week-detail__header">
+        <div class="week-detail__meta">
+          <Badge tone={stage.candleColor === 'rose' ? 'rose' : stage.candleColor === 'white' ? 'gold' : 'purple'}>
+            {pickText(stage.label, locale)}
+          </Badge>
+          <span class="week-detail__latin">{stage.latinTitle}</span>
+        </div>
+        <h1>{pickText(stage.virtue, locale)}</h1>
+        <p class="week-detail__subtitle">{pickText(stage.subtitle, locale)}</p>
+      </header>
+
+      <figure class="week-detail__media">
+        <img
+          src={stage.imagePath}
+          alt={pickText(stage.imageAlt, locale)}
+          width="1376"
+          height="768"
+          fetchpriority="high"
+        />
+        <figcaption>
+          <strong>{t(locale, 'weekPage.liturgicalColor')}:</strong> {colorLabel}
+        </figcaption>
+      </figure>
+
+      <section class="card week-detail__section">
+        <h2>{t(locale, 'weekPage.meaningHeading')}</h2>
+        <p>{pickText(stage.meaning, locale)}</p>
+      </section>
+
+      <section class="card week-detail__section">
+        <h2>{t(locale, 'weekPage.scriptureHeading')}</h2>
+        <blockquote class="week-detail__quote">{pickText(stage.scriptureQuote, locale)}</blockquote>
+        <p class="week-detail__ref">{pickText(stage.scriptureRef, locale)}</p>
+      </section>
+
+      <div class="grid-2">
+        <section class="card week-detail__section week-detail__prayer-box">
+          <h2>{t(locale, 'weekPage.prayerHeading')}</h2>
+          <p>{pickText(stage.prayer, locale)}</p>
+        </section>
+
+        <section class="card week-detail__section">
+          <h2>{t(locale, 'weekPage.practiceHeading')}</h2>
+          <p>{pickText(stage.practice, locale)}</p>
+        </section>
+      </div>
+
+      <section class="card week-detail__section">
+        <h2>{t(locale, 'weekPage.reflectionHeading')}</h2>
+        <ul class="week-detail__questions">
+          {stage.reflectionQuestions[locale].map((q) => <li>{q}</li>)}
+        </ul>
+      </section>
+
+      <nav class="week-detail__siblings" aria-label={t(locale, 'weekPage.otherStages')}>
+        <h2 class="week-detail__siblings-title">{t(locale, 'weekPage.otherStages')}</h2>
+        <div class="week-detail__siblings-grid">
+          {
+            ADVENT_STAGES.map((other) => (
+              <a
+                href={getWeekUrl(other, locale)}
+                class:list={['card sibling-link', { 'is-current': other.id === stage.id }]}
+                aria-current={other.id === stage.id ? 'page' : undefined}
+              >
+                <span class="sibling-link__label">{pickText(other.label, locale)}</span>
+                <span class="sibling-link__virtue">{pickText(other.virtue, locale)}</span>
+              </a>
+            ))
+          }
+        </div>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .week-detail__stack {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  .week-detail__back {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    justify-self: start;
+  }
+
+  .week-detail__header {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .week-detail__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .week-detail__latin {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent-gold);
+  }
+
+  .week-detail__subtitle {
+    font-size: var(--text-lg);
+  }
+
+  .week-detail__media {
+    margin: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    box-shadow: var(--shadow-md);
+  }
+
+  .week-detail__media figcaption {
+    padding: 0.85rem 1.25rem;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .week-detail__section {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .week-detail__section h2 {
+    font-size: var(--text-xl);
+  }
+
+  .week-detail__quote {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-xl);
+    color: var(--text-primary);
+    line-height: 1.45;
+  }
+
+  .week-detail__ref {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--accent-gold);
+    letter-spacing: 0.05em;
+  }
+
+  .week-detail__prayer-box {
+    background: linear-gradient(135deg, var(--surface-elevated), var(--surface-subtle));
+    border-color: var(--border-strong);
+  }
+
+  .week-detail__questions {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.55rem;
+    color: var(--text-secondary);
+  }
+
+  .week-detail__questions li::marker {
+    color: var(--accent-gold);
+  }
+
+  .week-detail__siblings {
+    display: grid;
+    gap: 0.85rem;
+    padding-top: 0.5rem;
+  }
+
+  .week-detail__siblings-title {
+    font-size: var(--text-xl);
+  }
+
+  .week-detail__siblings-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  }
+
+  .sibling-link {
+    text-decoration: none;
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.95rem 1.05rem;
+  }
+
+  .sibling-link.is-current {
+    border-color: var(--accent-gold);
+    background: var(--surface-accent-tint);
+  }
+
+  .sibling-link__label {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .sibling-link__virtue {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+</style>

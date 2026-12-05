@@ -1,0 +1,19 @@
+{
+  "name": "advent-liturgical-web",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Bilingual (ES/EN) Astro 7 editorial & interactive guide to the Christian liturgical season of Advent.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "typescript": "^5.9.3"
+  }
+}

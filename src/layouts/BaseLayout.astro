@@ -1,0 +1,63 @@
+---
+import type { Locale } from '@domain/types';
+import { LOCALE_META } from '@i18n/config';
+import { getAlternateLocale, t } from '@i18n/utils';
+import SiteHeader from '@components/layout/SiteHeader.astro';
+import SiteFooter from '@components/layout/SiteFooter.astro';
+
+import '@styles/tokens.css';
+import '@styles/base.css';
+import '@styles/utilities.css';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  alternateUrl: string;
+}
+
+const {
+  locale,
+  title = t(locale, 'site.title'),
+  description = t(locale, 'site.description'),
+  alternateUrl,
+} = Astro.props;
+
+const htmlLang = LOCALE_META[locale].htmlLang;
+const altLocale = getAlternateLocale(locale);
+const altLang = LOCALE_META[altLocale].htmlLang;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var saved = localStorage.getItem('color-scheme');
+        if (saved === 'dark' || saved === 'light') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="alternate" hreflang={altLang} href={alternateUrl} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{t(locale, 'a11y.skipToContent')}</a>
+    <SiteHeader locale={locale} alternateUrl={alternateUrl} />
+    <main id="main-content">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} />
+  </body>
+</html>

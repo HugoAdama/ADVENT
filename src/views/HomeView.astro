@@ -1,0 +1,33 @@
+---
+import type { Locale } from '@domain/types';
+import { getAlternateLocale, getHomeUrl } from '@i18n/utils';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import HeroSection from '@components/sections/HeroSection.astro';
+import InteractiveWreath from '@components/interactive/InteractiveWreath.astro';
+import MeaningSection from '@components/sections/MeaningSection.astro';
+import WhyAdventSection from '@components/sections/WhyAdventSection.astro';
+import LiturgicalProcessSection from '@components/sections/LiturgicalProcessSection.astro';
+import SymbolsSection from '@components/sections/SymbolsSection.astro';
+import OAntiphonsSection from '@components/sections/OAntiphonsSection.astro';
+import PracticalGuideSection from '@components/sections/PracticalGuideSection.astro';
+import FaqSection from '@components/sections/FaqSection.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const alternateUrl = getHomeUrl(getAlternateLocale(locale));
+---
+
+<BaseLayout locale={locale} alternateUrl={alternateUrl}>
+  <HeroSection locale={locale} />
+  <InteractiveWreath locale={locale} />
+  <MeaningSection locale={locale} />
+  <WhyAdventSection locale={locale} />
+  <LiturgicalProcessSection locale={locale} />
+  <SymbolsSection locale={locale} />
+  <OAntiphonsSection locale={locale} />
+  <PracticalGuideSection locale={locale} />
+  <FaqSection locale={locale} />
+</BaseLayout>

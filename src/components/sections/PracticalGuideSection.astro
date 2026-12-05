@@ -1,0 +1,52 @@
+---
+import type { Locale } from '@domain/types';
+import { PRACTICAL_GUIDE_STEPS } from '@data/sectionsContent';
+import { pickText, t } from '@i18n/utils';
+import SectionHeader from '@components/ui/SectionHeader.astro';
+import Badge from '@components/ui/Badge.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section id="guia" class="section section--tinted" aria-labelledby="guide-heading">
+  <div class="container">
+    <SectionHeader
+      eyebrow={t(locale, 'guide.eyebrow')}
+      title={t(locale, 'guide.title')}
+      lead={t(locale, 'guide.lead')}
+      headingId="guide-heading"
+    />
+
+    <div class="grid-2">
+      {
+        PRACTICAL_GUIDE_STEPS.map((step) => (
+          <article class="card guide-card">
+            <Badge tone="neutral">{pickText(step.badge, locale)}</Badge>
+            <h3 class="guide-card__title">{pickText(step.title, locale)}</h3>
+            <p class="guide-card__body">{pickText(step.body, locale)}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .guide-card {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+
+  .guide-card__title {
+    font-size: var(--text-xl);
+  }
+
+  .guide-card__body {
+    font-size: var(--text-sm);
+  }
+</style>

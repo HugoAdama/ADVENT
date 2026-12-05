@@ -1,0 +1,156 @@
+---
+export interface AccordionItem {
+  id: string;
+  summary: string;
+  subtitle?: string;
+  content: string;
+  meta?: string;
+}
+
+interface Props {
+  items: AccordionItem[];
+  openFirst?: boolean;
+}
+
+const { items, openFirst = false } = Astro.props;
+---
+
+<div class="accordion">
+  {
+    items.map((item, index) => (
+      <details class="accordion__item" open={openFirst && index === 0}>
+        <summary class="accordion__summary">
+          <span class="accordion__label-group">
+            <span class="accordion__title">{item.summary}</span>
+            {item.subtitle && <span class="accordion__subtitle">{item.subtitle}</span>}
+          </span>
+        </summary>
+        <div class="accordion__panel">
+          <p class="accordion__body">{item.content}</p>
+          {item.meta && <p class="accordion__meta">{item.meta}</p>}
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .accordion {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .accordion__item {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .accordion__item[open] {
+    border-color: var(--border-strong);
+  }
+
+  .accordion__summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.15rem 1.35rem;
+    cursor: pointer;
+    user-select: none;
+    color: var(--text-primary);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .accordion__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Custom disclosure marker positioned directly before the label */
+  .accordion__summary::before {
+    content: '';
+    inline-size: 0.72rem;
+    block-size: 0.72rem;
+    flex-shrink: 0;
+    border-inline-end: 2px solid var(--accent-gold);
+    border-block-end: 2px solid var(--accent-gold);
+    transform: rotate(-45deg);
+    margin-inline-end: 0.15rem;
+  }
+
+  .accordion__item[open] > .accordion__summary::before {
+    transform: rotate(45deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .accordion__summary::before {
+      transition: transform 0.22s var(--ease-out);
+    }
+  }
+
+  .accordion__summary:hover {
+    background: var(--surface-accent-tint);
+  }
+
+  .accordion__label-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .accordion__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .accordion__subtitle {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+  }
+
+  .accordion__panel {
+    padding: 0 1.35rem 1.25rem 2.95rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .accordion__body {
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .accordion__meta {
+    font-size: var(--text-sm);
+    color: var(--accent-purple);
+    font-style: italic;
+  }
+
+  /* Progressive enhancement for smooth height animation */
+  .accordion__item::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  .accordion__item:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .accordion__item::details-content {
+      transition:
+        block-size 0.28s ease-in-out,
+        content-visibility 0.28s ease-in-out;
+      transition-behavior: allow-discrete;
+    }
+  }
+</style>
